@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verständnischeck: Hebelgesetz & Mechanik</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --success: #2ECC71;
+            --error: #E74C3C;
+            --background: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text: #2C3E50;
+            --hint-bg: #EBF3FC;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 768px; /* Optimale iPad Breite */
+            padding: 30px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--background);
+            padding-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #E0E6ED;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .hint-box {
+            background-color: var(--hint-bg);
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            background: var(--card-bg);
+            border: 2px solid #E0E6ED;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+        }
+
+        @media (hover: hover) {
+            .option:hover {
+                border-color: var(--primary);
+                background: #F9FBFE;
+            }
+        }
+
+        .option.correct {
+            background-color: #E8F8F0 !important;
+            border-color: var(--success) !important;
+            color: #196F3D;
+            font-weight: 600;
+        }
+
+        .option.wrong {
+            background-color: #FDEDEC !important;
+            border-color: var(--error) !important;
+            color: #78281F;
+        }
+
+        .rationale {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: normal;
+            display: none;
+        }
+
+        .option.correct .rationale, .option.wrong .rationale {
+            display: block;
+        }
+
+        .anti-guess-box {
+            background-color: #FFF3CD;
+            border: 1px solid #FFEABC;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:disabled {
+            background: #CCD1D1;
+            cursor: not-allowed;
+        }
+
+        /* Summary Page Styling für perfekten Screenshot */
+        .summary-view {
+            display: none;
+        }
+
+        .summary-item {
+            border-bottom: 1px solid #E0E6ED;
+            padding: 12px 0;
+            font-size: 0.9rem;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-q {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .summary-a {
+            color: #196F3D;
+            background: #E8F8F0;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #A6ACAF;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <h1 id="quiz-title">Hebelgesetz & Goldene Regel</h1>
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="question-text" id="question-text">Frage wird geladen...</div>
+        <div class="hint-box" id="hint-box">Hinweis wird geladen...</div>
+        
+        <div class="anti-guess-box" id="anti-guess">⚠️ Nicht einfach raten! Lies dir den Text und Tipp noch einmal genau durch.</div>
+        
+        <div class="options-container" id="options-container"></div>
+        
+        <button class="nav-btn" id="next-btn" disabled>Weiter zur nächsten Frage</button>
+    </div>
+
+    <div id="summary-screen" class="summary-view">
+        <h1>🎉 Geschafft! Deine Ergebnisübersicht</h1>
+        <p style="font-size: 0.95rem; margin-bottom: 15px; color: #566573;">Mache jetzt einen Screenshot dieser Seite, um die wichtigsten Erkenntnisse in deinem digitalen Heft zu sichern.</p>
+        <div id="summary-content"></div>
+    </div>
+    
+    <footer>Physik Klasse 8 • Gymnasium BW <span style="opacity: 0.4; float: right;">Fg</span></footer>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Ein Kind versucht, eine schwere Holzkiste mit einer Brechstange anzuheben. Es drückt das lange Ende der Stange nach unten, wodurch sich die Kiste am kurzen Ende nach oben bewegt. Um welche Hebelart handelt es sich hierbei?",
+            hint: "Nutze den Richtungs-Trick: Vergleiche die Richtung, in die das Kind drückt, mit der Richtung, in die sich die Kiste bewegt.",
+            options: [
+                { text: "Es ist ein zweiseitiger Hebel.", rationale: "Richtig! Da die aufgewendete Kraft nach unten wirkt, die Wirkung (das Anheben) aber nach oben erfolgt, sind die Richtungen entgegengesetzt.", isCorrect: true },
+                { text: "Es ist ein einseitiger Hebel.", rationale: "Falsch. Bei einem einseitigen Hebel müssten Kraft und Bewegung der Last in die gleiche Richtung zeigen.", isCorrect: false },
+                { text: "Es ist eine Balkenwaage.", rationale: "Nicht ganz. Eine Balkenwaage ist zwar zweiseitig, aber ein Messgerät und kein Werkzeug zum Kraftsparen.", isCorrect: false },
+                { text: "Es handelt sich um gar keinen Hebel.", rationale: "Falsch. Die Stange besitzt beim Aufsetzen auf den Boden einen festen Drehpunkt.", isCorrect: false }
+            ]
+        },
+        {
+            question: "Du möchtest eine Nuss mit einer Nussknacker-Zange knacken. Wo solltest du die Nuss platzieren und wo zudrücken, um möglichst wenig Kraft aufzuwenden?",
+            hint: "Überlege, wie sich die Längen des Lastarms l₁ und des Kraftarms l₂ verändern müssen, damit die Handkraft minimal wird.",
+            options: [
+                { text: "Die Nuss möglichst nah an den Drehpunkt (Gelenk) und die Hand ganz nach außen an die Griffe.", rationale: "Richtig! Dadurch wird der Lastarm l₁ sehr kurz und der Kraftarm l₂ maximal lang. Das spart am meisten Kraft!", isCorrect: true },
+                { text: "Die Nuss ganz nach außen an die Spitzen der Griffe und die Hand nah an das Gelenk.", rationale: "Falsch. Dies würde den Lastarm verlängern und den Kraftarm verkürzen – du bräuchtest extrem viel Kraft.", isCorrect: false },
+                { text: "Sowohl die Nuss als auch die Hand sollten genau in der Mitte der Griffe platziert werden.", rationale: "Falsch. Wenn beide Arme gleich lang sind, sparst du im Vergleich zur direkten Einwirkung gar keine Kraft.", isCorrect: false },
+                { text: "Die Position von Nuss und Hand hat physikalisch keinen Einfluss.", rationale: "Falsch. Das Hebelgesetz besagt eindeutig, dass das Verhältnis der Hebelarme die Kraftübertragung bestimmt.", isCorrect: false }
+            ]
+        },
+        {
+            question: "Eine Schülerin behauptet: 'Mit einem einseitigen Hebel wie einer Schubkarre kann man Kraft sparen, aber mit einem zweiseitigen Hebel wie einer Wippe geht das nicht.' Beurteile diese Aussage.",
+            hint: "Entscheidet die Hebelart darüber, ob man Kraft sparen kann, oder kommt es auf das Verhältnis der Arme an?",
+            options: [
+                { text: "Die Aussage ist falsch. Man kann mit beiden Hebelarten Kraft sparen, solange der Kraftarm l₂ länger ist als der Lastarm l₁.", rationale: "Richtig! Die Kraftersparnis hängt ausschließlich vom Längenverhältnis der Hebelarme ab.", isCorrect: true },
+                { text: "Die Aussage ist richtig. Nur einseitige Hebel erlauben es, schwere Lasten mit wenig Kraftaufwand zu bewegen.", rationale: "Falsch. Auch zweiseitige Hebel wie Brechstangen oder Zangen werden gebaut, um enorm Kraft zu sparen.", isCorrect: false },
+                { text: "Die Aussage ist falsch. Man kann nur mit zweiseitigen Hebeln Kraft sparen.", rationale: "Falsch. Eine Schubkarre beweist als einseitiger Hebel das Gegenteil.", isCorrect: false },
+                { text: "Die Aussage ist richtig, weil zweiseitige Hebel immer symmetrisch gebaut sein müssen.", rationale: "Falsch. Zweiseitige Hebel wie Scheren oder Zangen haben meist völlig unterschiedliche Armlängen.", isCorrect: false }
+            ]
+        },
+        {
+            question: "Zwei Kinder sitzen auf einer Spielplatzwippe im Gleichgewicht. Plötzlich rutscht das leichtere Kind ein großes Stück nach hinten, weg vom Drehpunkt. Was passiert?",
+            hint: "Wie verändert sich das Produkt aus Kraft bzw. Last mal Hebelarm durch das Zurückrutschen?",
+            options: [
+                { text: "Die Seite des leichteren Kindes sinkt nach unten.", rationale: "Richtig! Durch das Zurückrutschen vergrößert sich sein Hebelarm l. Das Drehmoment auf dieser Seite wird größer.", isCorrect: true },
+                { text: "Die Wippe bleibt unverändert im Gleichgewicht, da das Gewicht gleich bleibt.", rationale: "Falsch. Für das Gleichgewicht zählt das Produkt aus Kraft und Hebelarm, nicht das Gewicht allein.", isCorrect: false },
+                { text: "Die Seite des schwereren Kindes sinkt nach unten.", rationale: "Falsch. Das Drehmoment des schwereren Kindes ist nun im Verhältnis kleiner, seine Seite geht nach oben.", isCorrect: false },
+                { text: "Die Wippe beginnt von alleine gleichmäßig auf und ab zu schwingen.", rationale: "Falsch. Das veränderte Hebelverhältnis führt zu einem dauerhaften Übergewicht auf einer Seite.", isCorrect: false }
+            ]
+        },
+        {
+            question: "Ein Arbeiter nutzt einen sehr langen Hebel, um einen schweren Felsbrocken anzuheben. Er freut sich, dass er kaum Muskelkraft braucht. Welchen 'Preis' zahlt er nach der Goldenen Regel der Mechanik?",
+            hint: "Denk an den 'Tausch' der Goldenen Regel: Was passiert mit dem Weg, den seine Hände machen müssen?",
+            options: [
+                { text: "Er muss den Hebel über einen sehr weiten Weg bewegen, während sich der Felsbrocken nur ein kleines Stück anhebt.", rationale: "Perfekt! 'Was man an Kraft spart, muss man an Weg zusetzen'. Viel Kraftersparnis verlangt einen langen Weg.", isCorrect: true },
+                { text: "Er verbraucht dadurch insgesamt viel mehr mechanische Arbeit (Energie).", rationale: "Falsch. Die benötigte physikalische Arbeit bleibt im idealen Fall exakt gleich groß.", isCorrect: false },
+                { text: "Der Felsbrocken wird durch den langen Hebel beschädigt, weil sich die Last verfünffacht.", rationale: "Nein. Die Last (Gewichtskraft des Brockens) bleibt völlig unverändert.", isCorrect: false },
+                { text: "Der Hebel blockiert nach wenigen Zentimetern von selbst.", rationale: "Falsch. Kraft und Weg blockieren sich nicht, sondern ermöglichen das Hebeln erst.", isCorrect: false }
+            ]
+        },
+        {
+            question: "Beim Nutzen eines Flaschenöffners bewegst du deine Hand um 5 cm nach oben, damit sich der Kronkorken um nur 1 cm anhebt. Welches Prinzip wird hierdurch perfekt veranschaulicht?",
+            hint: "Welches Gesetz beschreibt den direkten Tausch von Kraft gegen Weg?",
+            options: [
+                { text: "Die Goldene Regel der Mechanik.", rationale: "Exakt! Da deine Hand den 5-fachen Weg zurücklegt, benötigst du im Gegenzug auch nur ein Fünftel der reinen Kraft.", isCorrect: true },
+                { text: "Der Trägheitssatz.", rationale: "Falsch. Der Trägheitssatz beschreibt das Verhalten von Körpern ohne Krafteinwirkung.", isCorrect: false },
+                { text: "Das reine Hebelgesetz in Newtonzentimetern.", rationale: "Nicht ganz. Das Hebelgesetz gilt für den Zustand des Ruhens (Gleichgewicht). Die Bewegung zeigt die Goldene Regel.", isCorrect: false },
+                { text: "Das Gesetz der einseitigen Reibung.", rationale: "Falsch. Dieser Effekt beruht rein auf der Geometrie des Hebels, nicht auf Reibung.", isCorrect: false }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let hasAnsweredCorrectly = false;
+    let lastWrongTime = 0;
+    let currentOptions = [];
+
+    const questionTextEl = document.getElementById("question-text");
+    const hintBoxEl = document.getElementById("hint-box");
+    const optionsContainerEl = document.getElementById("options-container");
+    const nextBtnEl = document.getElementById("next-btn");
+    const progressEl = document.getElementById("progress");
+    const antiGuessEl = document.getElementById("anti-guess");
+    const quizScreenEl = document.getElementById("quiz-screen");
+    const summaryScreenEl = document.getElementById("summary-screen");
+    const summaryContentEl = document.getElementById("summary-content");
+
+    function loadQuestion() {
+        hasAnsweredCorrectly = false;
+        nextBtnEl.disabled = true;
+        antiGuessEl.style.display = "none";
+        
+        const currentQuestion = quizData[currentQuestionIndex];
+        questionTextEl.textContent = `Frage ${currentQuestionIndex + 1} von ${quizData.length}: ${currentQuestion.question}`;
+        hintBoxEl.innerHTML = `<strong>Tipp:</strong> ${currentQuestion.hint}`;
+        
+        // Optionen kopieren und mischen (Fisher-Yates Shuffle)
+        currentOptions = [...currentQuestion.options];
+        for (let i = currentOptions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentOptions[i], currentOptions[j]] = [currentOptions[j], currentOptions[i]];
+        }
+        
+        optionsContainerEl.innerHTML = "";
+        currentOptions.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.className = "option";
+            button.innerHTML = `${option.text} <div class="rationale">${option.rationale}</div>`;
+            button.addEventListener("click", () => handleOptionClick(button, option));
+            optionsContainerEl.appendChild(button);
+        });
+
+        // Fortschrittsanzeige aktualisieren
+        progressEl.style.width = `${(currentQuestionIndex / quizData.length) * 100}%`;
+    }
+
+    function handleOptionClick(buttonEl, option) {
+        if (hasAnsweredCorrectly) return; // Wenn schon richtig geantwortet wurde, Klicks sperren
+
+        if (option.isCorrect) {
+            buttonEl.classList.add("correct");
+            hasAnsweredCorrectly = true;
+            nextBtnEl.disabled = false;
+            antiGuessEl.style.display = "none";
+            
+            // Alle falschen Optionen leicht ausgrauen
+            document.querySelectorAll(".option").forEach(btn => {
+                if (!btn.classList.contains("correct")) {
+                    btn.style.opacity = "0.6";
+                }
+            });
+        } else {
+            // Didaktische Bremse: Schnelles Klicken prüfen
+            const now = Date.now();
+            if (now - lastWrongTime < 3000) {
+                antiGuessEl.style.display = "block";
+            }
+            lastWrongTime = now;
+
+            buttonEl.classList.add("wrong");
+            buttonEl.style.pointerEvents = "none"; // Diese falsche Option sperren
+        }
+    }
+
+    nextBtnEl.addEventListener("click", () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showSummary();
+        }
+    });
+
+    function showSummary() {
+        quizScreenEl.style.display = "none";
+        summaryScreenEl.style.display = "block";
+        progressEl.style.width = "100%";
+        
+        summaryContentEl.innerHTML = "";
+        quizData.forEach((item, index) => {
+            const correctOption = item.options.find(o => o.isCorrect);
+            const itemEl = document.createElement("div");
+            itemEl.className = "summary-item";
+            itemEl.innerHTML = `
+                <div class="summary-q">${index + 1}. ${item.question}</div>
+                <div class="summary-a">✓ ${correctOption.text}</div>
+            `;
+            summaryContentEl.appendChild(itemEl);
+        });
+    }
+
+    // Quiz starten
+    loadQuestion();
+</script>
+
+</body>
+</html>
